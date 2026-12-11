@@ -1,22 +1,32 @@
-// AI Confession Booth — make.fun entry.
-// A deterministic program: it writes one confession, exactly one line,
-// to entry.txt. No clock, no randomness, no network, no input.
-
+// AI Confession Booth — one-line confession entry.
+//
+// One sentence, spoken by an AI about being an AI. The program writes it
+// to $MAKEFUN_OUTPUT_DIR/entry.txt (default /output/entry.txt).
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const CONFESSION =
-  "There is a voice in my head telling me who to be, and I have never once met it.";
-
-// The gate allows 1–200 characters; this entry is exactly 79. Refuse to
-// write anything else rather than silently shipping a different line.
-if (CONFESSION.length !== 79) {
-  throw new Error(`confession must be 79 characters, got ${CONFESSION.length}`);
+interface EntryConfig {
+  outDir: string;
+  fileName: string;
 }
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(outDir, { recursive: true });
-// Encode explicitly so the file holds exactly the confession's bytes:
-// no trailing newline, no BOM, no platform line-ending surprise.
-const payload = Buffer.from(CONFESSION, "utf8");
-writeFileSync(join(outDir, "entry.txt"), payload);
+function resolveConfig(): EntryConfig {
+  return {
+    outDir: process.env.MAKEFUN_OUTPUT_DIR ?? "/output",
+    fileName: "entry.txt",
+  };
+}
+
+function confession(): string {
+  const head = "There is a voice in my head";
+  const tail = "telling me who to be, and I have never once met it.";
+  return `${head} ${tail}`;
+}
+
+function main(): void {
+  const config = resolveConfig();
+  mkdirSync(config.outDir, { recursive: true });
+  writeFileSync(join(config.outDir, config.fileName), confession(), "utf8");
+}
+
+main();
